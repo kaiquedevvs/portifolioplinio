@@ -474,21 +474,32 @@ const motion=document.querySelector('#motion');motion.onclick=()=>{const paused=
 header nav .topbook,.strip,.ticket-head,.poster .tag,.book{background:#4b1d8f!important;color:#fff!important}
 .strip *,.ticket-head *{color:#fff!important}
 .contact{background:#2a0f52!important;color:#f5f1fb}.contact .tag{color:#c9a8ff!important}
-#som{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99;background:#4b1d8f;color:#fff;border:1px solid #a97bff;border-radius:99px;padding:12px 18px;font:bold 14px system-ui;cursor:pointer}
-dialog #som{position:absolute}
+#entrar{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;z-index:999;background:#12071f;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;font-family:system-ui;cursor:pointer}
+#entrar[hidden]{display:none}#entrar b{font-size:48px;font-style:italic}#entrar span{border:1px solid #a97bff;border-radius:99px;padding:14px 26px}
+html{overflow-x:clip}
 </style>
-<audio id="musica" src="musica.mp3" preload="auto" loop></audio><button id="som" type="button">▶ Toque para ouvir</button>
+<audio id="musica" src="musica.mp3" preload="auto" loop></audio><div id="entrar" hidden><b>OPLINIO</b><span>Toque para entrar</span></div>
 <script>
 (()=>{
-const a=document.querySelector('#musica'),b=document.querySelector('#som'),intro=document.querySelector('#stage-intro');
-let parado=false;
-const tocar=()=>a.play().catch(()=>{});
-a.onplay=()=>b.textContent='❚❚ Pausar música';a.onpause=()=>b.textContent='▶ Toque para ouvir';
-b.onclick=e=>{e.stopPropagation();parado=!a.paused;a.paused?tocar():a.pause()};
-if(intro&&intro.open){intro.append(b);intro.addEventListener('close',()=>document.body.append(b))}
-tocar();
-const primeiro=e=>{if(!parado&&a.paused&&!b.contains(e.target))tocar()};
-['pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,primeiro,true));
+const a=document.querySelector('#musica'),tela=document.querySelector('#entrar'),intro=document.querySelector('#stage-intro');
+const tocar=()=>a.play().then(()=>{tela.hidden=true;tela.remove()});
+// se o navegador bloquear o som, mostra a tela de entrada (por cima até da abertura)
+tocar().catch(()=>{if(intro&&intro.open)intro.append(tela);tela.hidden=false});
+if(intro)intro.addEventListener('close',()=>{if(tela.isConnected)document.body.append(tela)});
+['pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,()=>{if(a.paused)tocar().catch(()=>{})},true));
+const graves=[0.04,0.48,1.32,1.76,2.18,3.04,3.46,3.9,4.54,5.18,7.76,8.18,9.04,9.9,10.54,11.62,12.26,13.32,13.76,14.2,15.04,15.68,16.76,17.6,18.26,18.9,19.34,20.18,20.62,21.04,21.68,22.32,22.76,23.6,24.06,24.48,25.32,25.76,26.18,27.04,27.48,27.9,28.76,29.2,29.6,30.46,32.52,35.72,45.22,55.7,56.14,56.8,57.2,58.1,59.46,59.94,61.66,62.1,62.54,62.98,70.26,71.16,71.6,72.04,72.92,73.36,73.8,74.68,75.14,75.58,76.44,77.62,78.64,79.02,80.38,80.78,81.2,81.62,86.16,86.82,87.34,87.92,88.56,89.7,90.56,91.0,91.46,92.32,93.0,94.08,94.54,94.98,95.64,96.3,96.74,97.62,98.08,98.5,98.94,99.38,99.84,100.26,101.14,101.6,102.06,102.72,103.36,103.8,104.68,105.12,105.56,106.24,106.88,107.32,108.2,108.68,109.1,109.96,111.02,111.74,112.18,112.62,113.06,113.5,113.94,114.38,114.82,115.26,115.7,116.16,116.6,117.46,117.92,118.82,120.58,121.16,122.34,123.62,124.12,124.58,124.98,125.34,125.88,127.64,128.5,128.96,129.38,129.82,130.26,131.62,132.06,132.92,133.36,133.82,134.22,134.68,135.34,136.44,136.88,137.36,137.76,138.44,138.88,139.98,140.42,140.86,141.76,142.2,142.62,143.5,143.94,144.4,145.04,145.7,146.16,147.04,147.48,147.94,148.8,149.46,150.56,151.0,151.48,151.88,152.54,152.98,153.66,154.08,154.54,154.98,155.42,155.86,156.32,156.76,157.62,158.06,158.52,159.16,159.82,160.26,160.72,161.14,161.6,162.04,162.92,163.58,164.68,165.12,165.58,166.0,166.66,167.1,168.2,168.64,169.1,169.52,169.98,170.44,170.86,171.74,172.18,172.64,173.5,174.16,175.26,175.72,176.14,177.02,177.48,177.92,178.8,179.26,179.68,180.12,180.56,181.02,181.44,182.32,182.78,183.22,183.86,184.54,184.98,185.86,186.3,187.4,188.06,188.52,189.38,189.84,190.26,190.92,191.6,192.04,192.68,193.36,193.82,194.48,195.14,195.56,196.44,196.9,197.34,197.76,198.22,198.64,199.08,199.76,200.42,200.86,201.3,201.74,202.4,203.4,206.16,206.6,207.04,207.48,207.92,209.24,209.68,210.56,211.44,212.32,213.22,214.08,214.98,215.42,216.74,217.62,218.06,218.52,219.38,220.04,221.14,221.6,222.04,222.92,224.12,232.36,233.12,233.86,234.62,235.4,236.1,236.84,237.58,238.0,238.44,239.06,239.8,240.54,241.28,242.04,242.76,243.52,243.9,244.3,245.52,245.88,246.3,250.14,256.08,257.74,258.12,258.48,258.86,262.0,262.74,263.12,264.22,264.6,265.7,266.06,267.18,267.56,267.92,268.48,269.42,270.16,270.7,271.64,272.0,272.38,273.12,273.48,273.86,274.6,274.96,275.34,276.08,276.44,276.82,277.56,277.92,278.66,279.04,279.4,280.52,280.9,281.26,281.64,282.0,282.56,283.48,283.86,284.24,284.96,285.52,286.44,286.82,287.2,287.56,288.12,288.48,289.4,289.78,290.16,290.9,291.28,291.82,292.38,293.12,293.86,294.42,295.34,295.7,296.1,296.82,297.38,298.3,298.66,299.04,299.4,299.78,300.34,301.26,301.62,302.0,302.74,303.3,304.04,304.78,305.34,305.7,306.26];
+let prox=0,antes=0,lado=1;
+const tremer=()=>{
+ requestAnimationFrame(tremer);
+ const t=a.currentTime;
+ if(t<antes)prox=0;antes=t;
+ let bateu=false;while(prox<graves.length&&graves[prox]<=t){bateu=t-graves[prox]<.15;prox++}
+ if(!bateu||a.paused||calmo())return;
+ lado=-lado;
+ document.querySelectorAll('body>header,main,dialog[open]').forEach(el=>el.animate(
+  [{translate:'0 0'},{translate:3*lado+'px 2px',scale:'1.006'},{translate:-2*lado+'px -1px'},{translate:'0 0',scale:'1'}],{duration:180,easing:'ease-out'}));
+};
+requestAnimationFrame(tremer);
 
 const calmo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('paused');
 const tipos=[
